@@ -45,11 +45,6 @@ async function bootstrap() {
   SwaggerModule.setup('api-docs', app, document, {
     customSiteTitle: 'NestJS API Docs',
     customfavIcon: 'https://nestjs.com/img/logo-small.svg',
-    customCss: `
-    :root {
-      color-scheme: light;
-    }
-  `,
   });
 
   const port = process.env.PORT ?? 3000;
