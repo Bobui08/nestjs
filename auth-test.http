@@ -1,0 +1,121 @@
+### 1. ✅ REGISTER - Tạo user mới
+POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  "username": "testuser123",
+  "password": "password123",
+  "role": "user"
+}
+
+### 2. ✅ LOGIN - Lấy access token và refresh token (tokenVersion = 0)
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "testuser123",
+  "password": "password123"
+}
+
+### 3. ✅ TOKEN ROTATION - Refresh token tạo tokens mới (tokenVersion = 1)
+# Lưu ý: Thay YOUR_REFRESH_TOKEN bằng refreshToken từ bước 2
+POST http://localhost:3000/auth/refresh-token
+Content-Type: application/json
+
+{
+  "refreshToken": "YOUR_REFRESH_TOKEN"
+}
+
+### 4. ✅ REUSE DETECTION - Dùng lại refresh token CŨ (từ bước 2)
+# Sẽ trả về lỗi "Token reuse detected" và revoke tất cả sessions
+POST http://localhost:3000/auth/refresh-token
+Content-Type: application/json
+
+{
+  "refreshToken": "YOUR_OLD_REFRESH_TOKEN_FROM_STEP_2"
+}
+
+### 5. ✅ LOGOUT - Revoke refresh token và tăng tokenVersion
+# Lưu ý: Thay YOUR_ACCESS_TOKEN bằng accessToken mới nhất
+POST http://localhost:3000/auth/logout
+Authorization: Bearer YOUR_ACCESS_TOKEN
+
+### 6. ✅ TOKEN VERSION CHECK - Dùng access token cũ sau khi logout
+# Sẽ trả về lỗi "Token has been revoked"
+POST http://localhost:3000/auth/logout
+Authorization: Bearer YOUR_OLD_ACCESS_TOKEN
+
+### 7. Login lại sau khi logout
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "testuser123",
+  "password": "password123"
+}
+
+###############################################
+# TEST FLOW HOÀN CHỈNH
+###############################################
+
+### Bước 1: Register
+POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  "username": "secureuser",
+  "password": "secure123"
+}
+
+### Bước 2: Login (tokenVersion = 0)
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "username": "secureuser",
+  "password": "secure123"
+}
+
+# Response:
+# {
+#   "accessToken": "...",       <- Token A (tokenVersion = 0)
+#   "refreshToken": "..."       <- RefreshToken A (tokenVersion = 0)
+# }
+
+### Bước 3: Refresh Token (tokenVersion = 1)
+POST http://localhost:3000/auth/refresh-token
+Content-Type: application/json
+
+{
+  "refreshToken": "REFRESH_TOKEN_A"
+}
+
+# Response:
+# {
+#   "accessToken": "...",       <- Token B (tokenVersion = 1)
+#   "refreshToken": "..."       <- RefreshToken B (tokenVersion = 1)
+# }
+
+### Bước 4: ⚠️ Token Reuse Detection - Dùng lại RefreshToken A
+POST http://localhost:3000/auth/refresh-token
+Content-Type: application/json
+
+{
+  "refreshToken": "REFRESH_TOKEN_A"
+}
+
+# Response: 401 Unauthorized - "Token reuse detected"
+# Tất cả tokens bị revoke, tokenVersion tăng lên 2
+
+### Bước 5: Logout với Token B
+POST http://localhost:3000/auth/logout
+Authorization: Bearer ACCESS_TOKEN_B
+
+# Response: { "message": "Logout successful" }
+# refreshToken = NULL, tokenVersion tăng lên
+
+### Bước 6: ⚠️ Dùng Token B sau khi logout
+POST http://localhost:3000/auth/logout
+Authorization: Bearer ACCESS_TOKEN_B
+
+# Response: 403 Forbidden - "Token has been revoked. Please login again."
