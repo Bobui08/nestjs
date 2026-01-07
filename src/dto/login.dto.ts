@@ -4,7 +4,7 @@ import { ApiProperty } from '@nestjs/swagger';
 export class LoginDto {
   @ApiProperty({
     description: 'Username for login',
-    example: 'khang',
+    example: 'john_doe',
     required: true,
   })
   @IsNotEmpty()

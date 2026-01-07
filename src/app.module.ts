@@ -7,6 +7,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { LoggerMiddleware } from './common/middlewares/logger.middleware';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { UserEntity } from './entities/user.entity';
+import { ProductEntity } from './entities/product.entity';
+import { CategoryEntity } from './entities/categories.entity';
 
 @Module({
   imports: [
@@ -25,7 +28,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
           return {
             type: 'postgres',
             url: databaseUrl,
-            entities: [__dirname + '/**/*.entity{.ts,.js}'],
+            entities: [UserEntity, ProductEntity, CategoryEntity],
             synchronize: !isProduction,
             logging: !isProduction,
             ssl: isProduction ? { rejectUnauthorized: false } : false,
@@ -40,7 +43,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
           username: configService.get<string>('DATABASE_USER', 'postgres'),
           password: configService.get<string>('DATABASE_PASSWORD', 'root'),
           database: configService.get<string>('DATABASE_NAME', 'nestjs-ninedev'),
-          entities: [__dirname + '/**/*.entity{.ts,.js}'],
+          entities: [UserEntity, ProductEntity, CategoryEntity],
           synchronize: !isProduction,
           logging: !isProduction,
         };
